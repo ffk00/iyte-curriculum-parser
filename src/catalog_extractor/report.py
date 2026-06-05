@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections import Counter
 from pathlib import Path
 
-from catalog_extractor.models import CatalogReport, ValidationIssue
+from catalog_extractor.models import CatalogReport, CourseRecord, CurriculumItemRecord, SourceRecord, ValidationIssue
 
 
 def write_catalog_report(output_dir: Path, report: CatalogReport) -> None:
@@ -23,6 +23,14 @@ def write_catalog_report(output_dir: Path, report: CatalogReport) -> None:
         f"- Curriculum slots exported: {report.curriculum_slots_exported}",
         f"- Validation issues: {len(report.issues)}",
         "",
+        "## By Department",
+        "",
+        *_summary_table_lines(report.department_summaries),
+        "",
+        "## By Source Family",
+        "",
+        *_dict_lines(report.source_family_counts),
+        "",
         "## Enrichment",
         "",
         f"- Elective courses missing credits/ECTS after inference: {report.elective_courses_missing_credit_ects}",
@@ -33,6 +41,8 @@ def write_catalog_report(output_dir: Path, report: CatalogReport) -> None:
         ),
         "- Elective groups:",
         *_dict_lines(report.elective_group_counts),
+        "- Credit source types:",
+        *_dict_lines(report.credit_source_counts),
         f"- Course detail pages checked: {report.detail_pages_processed}",
         f"- Course detail pages with credit/ECTS/hour metadata: {report.detail_pages_with_credit_metadata}",
         f"- Manually overridden rows: {report.manually_overridden_rows}",
@@ -48,6 +58,10 @@ def write_catalog_report(output_dir: Path, report: CatalogReport) -> None:
         "- Detail URL is populated only when a course detail link is discovered; it does not imply the detail page was parsed.",
         "- Output rows by source type:",
         *_source_type_lines(report.row_source_types),
+        "- Issues by source family:",
+        *_nested_count_lines(report.issue_counts_by_source_family),
+        "- Issues by department:",
+        *_nested_count_lines(report.issue_counts_by_department),
         "",
         "Processed source URLs:",
         *_processed_source_lines(report.processed_source_urls),
@@ -71,7 +85,7 @@ def _issue_section(issues: list[ValidationIssue]) -> list[str]:
         "## Issues",
         "",
     ]
-    for issue in issues:
+    for issue in sorted(issues, key=lambda item: (item.row_key, item.code, item.message)):
         suffix = f" ({issue.row_key})" if issue.row_key else ""
         source = f" Source: {issue.source_url}" if issue.source_url else ""
         lines.append(f"- **{issue.severity} {issue.code}**{suffix}: {issue.message}{source}")
@@ -91,6 +105,29 @@ def _dict_lines(values: dict[str, int]) -> list[str]:
     return [f"  - {key}: {value}" for key, value in values.items()]
 
 
+def _summary_table_lines(values: dict[str, dict[str, int]]) -> list[str]:
+    if not values:
+        return ["No departments processed."]
+    lines = ["| Department | Courses | Curriculum Items | Slots | Sources | Warnings | Errors |", "|---|---:|---:|---:|---:|---:|---:|"]
+    for department_code, summary in values.items():
+        lines.append(
+            "| "
+            f"{department_code} | {summary.get('courses', 0)} | {summary.get('curriculum_items', 0)} | "
+            f"{summary.get('curriculum_slots', 0)} | {summary.get('sources', 0)} | "
+            f"{summary.get('warnings', 0)} | {summary.get('errors', 0)} |"
+        )
+    return lines
+
+
+def _nested_count_lines(values: dict[str, dict[str, int]]) -> list[str]:
+    if not values:
+        return ["  - none: warnings=0, errors=0"]
+    return [
+        f"  - {key}: warnings={counts.get('warnings', 0)}, errors={counts.get('errors', 0)}"
+        for key, counts in values.items()
+    ]
+
+
 def _processed_source_lines(source_urls: list[str]) -> list[str]:
     if not source_urls:
         return ["- None"]
@@ -99,3 +136,40 @@ def _processed_source_lines(source_urls: list[str]) -> list[str]:
 
 def _issue_count(issues: list[ValidationIssue], code: str) -> int:
     return sum(1 for issue in issues if issue.code == code)
+
+
+def write_department_report(
+    output_dir: Path,
+    department_code: str,
+    courses: list[CourseRecord],
+    curriculum_items: list[CurriculumItemRecord],
+    sources: list[SourceRecord],
+    issues: list[ValidationIssue],
+) -> None:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    credit_source_counts = Counter(course.credit_source_type or "UNKNOWN" for course in courses)
+    source_urls = [source.url for source in sources if source.enabled == "true" and source.cache_path]
+    errors = sum(1 for issue in issues if issue.severity == "ERROR")
+    warnings = len(issues) - errors
+    lines = [
+        f"# {department_code} Catalog Review Report",
+        "",
+        "## Summary",
+        "",
+        f"- Courses: {len(courses)}",
+        f"- Curriculum items: {len(curriculum_items)}",
+        f"- Curriculum slots: {sum(1 for item in curriculum_items if item.item_type != 'COURSE')}",
+        f"- Warnings: {warnings}",
+        f"- Errors: {errors}",
+        "",
+        "## Credit Source Types",
+        "",
+        *_dict_lines(dict(sorted(credit_source_counts.items()))),
+        "",
+        "## Processed Sources",
+        "",
+        *_processed_source_lines(source_urls),
+        "",
+    ]
+    lines.extend(_issue_section(issues))
+    (output_dir / "report.md").write_text("\n".join(lines), encoding="utf-8")

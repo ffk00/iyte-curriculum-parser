@@ -10,7 +10,10 @@ build/
 output/*
 !output/.gitkeep
 !output/catalog_report.md
+!output/catalog_manifest.json
 !output/iyte_courses.csv
 !output/iyte_curriculum_items.csv
 !output/iyte_course_sources.csv
 !output/seed-iyte-catalog.sql
+!output/by_department/
+!output/by_department/**

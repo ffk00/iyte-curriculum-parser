@@ -18,7 +18,11 @@ def load_source_registry(path: Path) -> SourceRegistry:
                 url=str(source.get("url", "")).strip(),
                 parser=str(source.get("parser", "")).strip(),
                 priority=int(source.get("priority", 99)),
+                source_family=str(source.get("source_family", "UNKNOWN")).strip().upper(),
+                academic_year=str(source.get("academic_year", source.get("catalog_year", ""))).strip(),
+                curriculum_version=str(source.get("curriculum_version", "")).strip(),
                 enabled=bool(source.get("enabled", True)),
+                enrichers=_parse_list(source.get("enrichers", [])),
                 notes=str(source.get("notes", "")).strip(),
             )
             for source in department_data.get("sources", [])

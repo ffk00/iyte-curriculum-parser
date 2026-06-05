@@ -1,0 +1,38 @@
+{
+  "university_code": "IYTE",
+  "schema_version": "1.0",
+  "generated_at": "2026-06-05T23:05:16Z",
+  "tool_commit": "a179b0f",
+  "enabled_departments": [
+    "CENG",
+    "ME"
+  ],
+  "source_families": [
+    "HTML_COURSE_CONTENTS",
+    "HTML_CURRICULUM"
+  ],
+  "outputs": {
+    "courses": "output/iyte_courses.csv",
+    "curriculum_items": "output/iyte_curriculum_items.csv",
+    "sources": "output/iyte_course_sources.csv",
+    "report": "output/catalog_report.md",
+    "by_department": "output/by_department"
+  },
+  "processed_source_urls": [
+    "https://ceng.iyte.edu.tr/education/undergraduate-program/undergraduate-curriculum/",
+    "https://ceng.iyte.edu.tr/courses/ceng-323/",
+    "https://ceng.iyte.edu.tr/courses/ceng-418/",
+    "https://ceng.iyte.edu.tr/courses/ceng-463/",
+    "https://ceng.iyte.edu.tr/courses/ceng-471/",
+    "https://ceng.iyte.edu.tr/courses/ceng-484/",
+    "https://me.iyte.edu.tr/en/current-undergraduate-curriculum_v1/"
+  ],
+  "summary": {
+    "courses": 164,
+    "curriculum_items": 105,
+    "sources": 7,
+    "warnings": 2,
+    "errors": 0
+  },
+  "validation_status": "PASSED_WITH_WARNINGS"
+}

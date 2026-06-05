@@ -154,13 +154,13 @@ def _detect_course_conflicts(courses: list[CourseRecord]) -> list[ValidationIssu
 
 def _detect_elective_enrichment_gaps(courses: list[CourseRecord]) -> list[ValidationIssue]:
     missing = [
-        course.course_code
+        course
         for course in courses
         if course.course_type == "ELECTIVE" and (not course.credits or not course.ects)
     ]
     if not missing:
         return []
-    sample = ", ".join(missing[:10])
+    sample = ", ".join(course.course_code for course in missing[:10])
     if len(missing) > 10:
         sample += f", and {len(missing) - 10} more"
     return [
@@ -169,17 +169,18 @@ def _detect_elective_enrichment_gaps(courses: list[CourseRecord]) -> list[Valida
             "ELECTIVE_COURSE_ENRICHMENT_REQUIRED",
             (
                 f"{len(missing)} elective courses missing credits/ECTS; enrichment required "
-                f"from course detail, UBYS, or manual overrides. Examples: {sample}"
+                    f"from course detail, UBYS, or manual overrides. Examples: {sample}"
             ),
+            source_url=missing[0].source_url,
         )
     ]
 
 
 def _detect_slot_inferred_credit(courses: list[CourseRecord]) -> list[ValidationIssue]:
-    inferred = [course.course_code for course in courses if course.credit_source_type == "CURRICULUM_SLOT_INFERRED"]
+    inferred = [course for course in courses if course.credit_source_type == "CURRICULUM_SLOT_INFERRED"]
     if not inferred:
         return []
-    sample = ", ".join(inferred[:10])
+    sample = ", ".join(course.course_code for course in inferred[:10])
     if len(inferred) > 10:
         sample += f", and {len(inferred) - 10} more"
     return [
@@ -190,6 +191,7 @@ def _detect_slot_inferred_credit(courses: list[CourseRecord]) -> list[Validation
                 f"{len(inferred)} elective courses use curriculum-slot inferred credits/ECTS. "
                 f"Do not treat these as direct course metadata. Examples: {sample}"
             ),
+            source_url=inferred[0].source_url,
         )
     ]
 

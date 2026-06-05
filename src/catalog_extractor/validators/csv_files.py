@@ -28,11 +28,25 @@ def validate_csv_round_trip(output_dir: Path) -> list[ValidationIssue]:
             )
             continue
         issues.extend(_validate_one_csv(path, expected_fields))
+    by_department_dir = output_dir / "by_department"
+    if by_department_dir.exists():
+        for department_dir in sorted(path for path in by_department_dir.iterdir() if path.is_dir()):
+            issues.extend(_validate_one_csv(department_dir / "courses.csv", COURSE_FIELDS))
+            issues.extend(_validate_one_csv(department_dir / "curriculum_items.csv", CURRICULUM_ITEM_FIELDS))
     return issues
 
 
 def _validate_one_csv(path: Path, expected_fields: list[str]) -> list[ValidationIssue]:
     issues: list[ValidationIssue] = []
+    if not path.exists():
+        return [
+            ValidationIssue(
+                severity="ERROR",
+                code="CSV_FILE_MISSING",
+                message=f"Expected CSV file was not generated: {path}",
+                row_key=str(path),
+            )
+        ]
     with path.open("r", encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle)
         if reader.fieldnames != expected_fields:
@@ -81,4 +95,3 @@ def _validate_one_csv(path: Path, expected_fields: list[str]) -> list[Validation
                     )
                 )
     return issues
-

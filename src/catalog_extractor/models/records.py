@@ -48,6 +48,9 @@ SOURCE_FIELDS = [
     "university_code",
     "department_code",
     "source_type",
+    "source_family",
+    "academic_year",
+    "curriculum_version",
     "url",
     "parser",
     "priority",
@@ -63,7 +66,11 @@ class DepartmentSource:
     url: str
     parser: str
     priority: int
+    source_family: str = "UNKNOWN"
+    academic_year: str = ""
+    curriculum_version: str = ""
     enabled: bool = True
+    enrichers: list[str] = field(default_factory=list)
     notes: str = ""
 
 
@@ -131,6 +138,9 @@ class SourceRecord:
     university_code: str
     department_code: str
     source_type: str
+    source_family: str
+    academic_year: str
+    curriculum_version: str
     url: str
     parser: str
     priority: str
@@ -165,5 +175,12 @@ class CatalogReport:
     detail_pages_with_credit_metadata: int = 0
     row_source_types: dict[str, int] = field(default_factory=dict)
     elective_group_counts: dict[str, int] = field(default_factory=dict)
+    department_summaries: dict[str, dict[str, int]] = field(default_factory=dict)
+    source_family_counts: dict[str, int] = field(default_factory=dict)
+    credit_source_counts: dict[str, int] = field(default_factory=dict)
+    issue_counts_by_department: dict[str, dict[str, int]] = field(default_factory=dict)
+    issue_counts_by_source_family: dict[str, dict[str, int]] = field(default_factory=dict)
+    source_url_departments: dict[str, str] = field(default_factory=dict)
+    source_url_families: dict[str, str] = field(default_factory=dict)
     processed_source_urls: list[str] = field(default_factory=list)
     issues: list[ValidationIssue] = field(default_factory=list)

@@ -7,41 +7,62 @@ departments:
     enrichers: "ceng_slot_credit_inference"
     sources:
       - type: curriculum
+        source_family: HTML_CURRICULUM
+        academic_year: current
+        curriculum_version: current
         url: "https://ceng.iyte.edu.tr/education/undergraduate-program/undergraduate-curriculum/"
         parser: linked_curriculum_table
         priority: 2
         enabled: true
       - type: course_list
+        source_family: HTML_COURSE_CONTENTS
+        academic_year: current
+        curriculum_version: current
         url: "https://ceng.iyte.edu.tr/education/undergraduate-program/courses/"
         parser: linked_curriculum_table
         priority: 3
         enabled: false
         notes: "Course descriptions are useful later, but the page has long merged description cells."
       - type: course_detail
+        source_family: HTML_COURSE_CONTENTS
+        academic_year: current
+        curriculum_version: current
         url: "https://ceng.iyte.edu.tr/courses/ceng-323/"
         parser: ceng_course_detail
         priority: 4
         enabled: true
         notes: "Sample detail-page enrichment probe."
       - type: course_detail
+        source_family: HTML_COURSE_CONTENTS
+        academic_year: current
+        curriculum_version: current
         url: "https://ceng.iyte.edu.tr/courses/ceng-418/"
         parser: ceng_course_detail
         priority: 4
         enabled: true
         notes: "Sample detail-page enrichment probe."
       - type: course_detail
+        source_family: HTML_COURSE_CONTENTS
+        academic_year: current
+        curriculum_version: current
         url: "https://ceng.iyte.edu.tr/courses/ceng-463/"
         parser: ceng_course_detail
         priority: 4
         enabled: true
         notes: "Sample detail-page enrichment probe."
       - type: course_detail
+        source_family: HTML_COURSE_CONTENTS
+        academic_year: current
+        curriculum_version: current
         url: "https://ceng.iyte.edu.tr/courses/ceng-471/"
         parser: ceng_course_detail
         priority: 4
         enabled: true
         notes: "Sample detail-page enrichment probe."
       - type: course_detail
+        source_family: HTML_COURSE_CONTENTS
+        academic_year: current
+        curriculum_version: current
         url: "https://ceng.iyte.edu.tr/courses/ceng-484/"
         parser: ceng_course_detail
         priority: 4
@@ -53,12 +74,18 @@ departments:
     faculty: Engineering
     sources:
       - type: curriculum
+        source_family: HTML_CURRICULUM
+        academic_year: current
+        curriculum_version: old_html
         url: "https://eee.iyte.edu.tr/undergraduate-curriculum/"
         parser: generic_html_table
         priority: 2
         enabled: false
         notes: "Turkish curriculum page; enable after EE-specific table tests are added."
       - type: elective_list
+        source_family: HTML_COURSE_CONTENTS
+        academic_year: current
+        curriculum_version: old_html
         url: "https://eee.iyte.edu.tr/en/electrical-and-electronics-engineering-undergraduate-elective-course-list-2/"
         parser: generic_html_table
         priority: 3
@@ -69,6 +96,9 @@ departments:
     faculty: Engineering
     sources:
       - type: curriculum
+        source_family: HTML_CURRICULUM
+        academic_year: "2024-2025"
+        curriculum_version: "2024-2025"
         url: "https://me.iyte.edu.tr/en/current-undergraduate-curriculum_v1/"
         parser: me_html_curriculum
         priority: 2
@@ -80,6 +110,9 @@ departments:
     faculty: Science
     sources:
       - type: curriculum
+        source_family: HTML_CURRICULUM
+        academic_year: current
+        curriculum_version: current
         url: "https://math.iyte.edu.tr/en/courses/ugcourses/"
         parser: plain_text_curriculum
         priority: 2
