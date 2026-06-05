@@ -1,0 +1,3 @@
+university_code,department_code,source_type,url,parser,priority,enabled,cache_path,notes
+IYTE,CENG,curriculum,https://ceng.iyte.edu.tr/education/undergraduate-program/undergraduate-curriculum/,linked_curriculum_table,2,true,.cache\sources\b7eb5415e156f544.html,
+IYTE,CENG,course_list,https://ceng.iyte.edu.tr/education/undergraduate-program/courses/,linked_curriculum_table,3,false,,"Course descriptions are useful later, but the page has long merged description cells."

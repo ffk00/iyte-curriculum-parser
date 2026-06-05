@@ -1,0 +1,156 @@
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+
+COURSE_FIELDS = [
+    "university_code",
+    "course_code",
+    "course_name_tr",
+    "course_name_en",
+    "credits",
+    "ects",
+    "hours",
+    "owning_department_code",
+    "is_service_course",
+    "course_type",
+    "extracted_from_source_type",
+    "detail_url",
+    "source_url",
+    "catalog_year",
+    "confidence",
+    "active",
+    "notes",
+]
+
+CURRICULUM_ITEM_FIELDS = [
+    "university_code",
+    "department_code",
+    "catalog_year",
+    "semester",
+    "item_type",
+    "extracted_from_source_type",
+    "course_code",
+    "slot_name_tr",
+    "slot_name_en",
+    "credits",
+    "ects",
+    "source_url",
+    "confidence",
+    "notes",
+]
+
+SOURCE_FIELDS = [
+    "university_code",
+    "department_code",
+    "source_type",
+    "url",
+    "parser",
+    "priority",
+    "enabled",
+    "cache_path",
+    "notes",
+]
+
+
+@dataclass(frozen=True)
+class DepartmentSource:
+    type: str
+    url: str
+    parser: str
+    priority: int
+    enabled: bool = True
+    notes: str = ""
+
+
+@dataclass(frozen=True)
+class Department:
+    code: str
+    name: str
+    faculty: str
+    sources: list[DepartmentSource] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class SourceRegistry:
+    university: str
+    catalog_year: str
+    departments: list[Department]
+
+
+@dataclass
+class CourseRecord:
+    university_code: str
+    course_code: str
+    course_name_tr: str = ""
+    course_name_en: str = ""
+    credits: str = ""
+    ects: str = ""
+    hours: str = ""
+    owning_department_code: str = ""
+    is_service_course: str = "false"
+    course_type: str = "CORE"
+    extracted_from_source_type: str = ""
+    detail_url: str = ""
+    source_url: str = ""
+    catalog_year: str = ""
+    confidence: str = "MEDIUM"
+    active: str = "true"
+    notes: str = ""
+
+
+@dataclass
+class CurriculumItemRecord:
+    university_code: str
+    department_code: str
+    catalog_year: str
+    semester: str
+    item_type: str
+    extracted_from_source_type: str = ""
+    course_code: str = ""
+    slot_name_tr: str = ""
+    slot_name_en: str = ""
+    credits: str = ""
+    ects: str = ""
+    source_url: str = ""
+    confidence: str = "MEDIUM"
+    notes: str = ""
+
+
+@dataclass
+class SourceRecord:
+    university_code: str
+    department_code: str
+    source_type: str
+    url: str
+    parser: str
+    priority: str
+    enabled: str
+    cache_path: str = ""
+    notes: str = ""
+
+
+@dataclass(frozen=True)
+class ValidationIssue:
+    severity: str
+    code: str
+    message: str
+    row_key: str = ""
+    source_url: str = ""
+
+
+@dataclass
+class CatalogReport:
+    courses_seen: int = 0
+    courses_exported: int = 0
+    curriculum_items_exported: int = 0
+    sources_seen: int = 0
+    core_courses_exported: int = 0
+    service_courses_exported: int = 0
+    elective_pool_courses_exported: int = 0
+    curriculum_slots_exported: int = 0
+    elective_courses_missing_credit_ects: int = 0
+    manually_overridden_rows: int = 0
+    row_source_types: dict[str, int] = field(default_factory=dict)
+    processed_source_urls: list[str] = field(default_factory=list)
+    issues: list[ValidationIssue] = field(default_factory=list)

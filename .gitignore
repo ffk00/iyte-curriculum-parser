@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.cache/
+.test-tmp/
+.venv/
+dist/
+build/
+*.egg-info/
+
+output/*
+!output/.gitkeep
+!output/catalog_report.md
+!output/iyte_courses.csv
+!output/iyte_curriculum_items.csv
+!output/iyte_course_sources.csv
+!output/seed-iyte-catalog.sql

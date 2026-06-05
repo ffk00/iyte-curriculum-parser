@@ -1,0 +1,57 @@
+university: IYTE
+catalog_year: current
+departments:
+  - code: CENG
+    name: Computer Engineering
+    faculty: Engineering
+    sources:
+      - type: curriculum
+        url: "https://ceng.iyte.edu.tr/education/undergraduate-program/undergraduate-curriculum/"
+        parser: linked_curriculum_table
+        priority: 2
+        enabled: true
+      - type: course_list
+        url: "https://ceng.iyte.edu.tr/education/undergraduate-program/courses/"
+        parser: linked_curriculum_table
+        priority: 3
+        enabled: false
+        notes: "Course descriptions are useful later, but the page has long merged description cells."
+
+  - code: EE
+    name: Electrical and Electronics Engineering
+    faculty: Engineering
+    sources:
+      - type: curriculum
+        url: "https://eee.iyte.edu.tr/undergraduate-curriculum/"
+        parser: generic_html_table
+        priority: 2
+        enabled: false
+        notes: "Turkish curriculum page; enable after EE-specific table tests are added."
+      - type: elective_list
+        url: "https://eee.iyte.edu.tr/en/electrical-and-electronics-engineering-undergraduate-elective-course-list-2/"
+        parser: generic_html_table
+        priority: 3
+        enabled: false
+
+  - code: ME
+    name: Mechanical Engineering
+    faculty: Engineering
+    sources:
+      - type: curriculum
+        url: "https://me.iyte.edu.tr/en/current-undergraduate-curriculum_v1/"
+        parser: generic_html_table
+        priority: 2
+        enabled: false
+        notes: "Different compact course-code format such as ME101; use for the next parser target."
+
+  - code: MATH
+    name: Mathematics
+    faculty: Science
+    sources:
+      - type: curriculum
+        url: "https://math.iyte.edu.tr/en/courses/ugcourses/"
+        parser: plain_text_curriculum
+        priority: 2
+        enabled: false
+        notes: "Useful service-course source; mostly plain text rather than normalized HTML tables."
+
