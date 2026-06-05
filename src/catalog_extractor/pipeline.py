@@ -5,7 +5,7 @@ from pathlib import Path
 
 from catalog_extractor.config import load_source_registry
 from catalog_extractor.exporters import export_csv_files, export_seed_sql
-from catalog_extractor.extractors import IYTEHtmlTableExtractor
+from catalog_extractor.extractors import CengCourseDetailExtractor, IYTEHtmlTableExtractor
 from catalog_extractor.extractors.base import ExtractContext
 from catalog_extractor.fetch import SourceCache
 from catalog_extractor.models import (
@@ -20,6 +20,7 @@ from catalog_extractor.validators import validate_catalog, validate_csv_round_tr
 
 
 PARSER_REGISTRY = {
+    "ceng_course_detail": CengCourseDetailExtractor(),
     "linked_curriculum_table": IYTEHtmlTableExtractor(),
     "generic_html_table": IYTEHtmlTableExtractor(),
 }
@@ -95,6 +96,14 @@ def run_pipeline(
         manually_overridden_rows=override_stats.total_rows,
         row_source_types=_row_source_types(merged_courses, curriculum_items),
         processed_source_urls=[source.url for source in source_records if source.enabled == "true" and source.cache_path],
+        detail_pages_processed=sum(
+            1 for source in source_records if source.enabled == "true" and source.source_type == "course_detail" and source.cache_path
+        ),
+        detail_pages_with_credit_metadata=sum(
+            1
+            for course in courses
+            if course.extracted_from_source_type == "course_detail" and (course.credits or course.ects or course.hours)
+        ),
         issues=issues,
     )
     write_catalog_report(output_dir, report)

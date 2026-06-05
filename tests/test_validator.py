@@ -94,6 +94,23 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(len(enrichment_issues), 1)
         self.assertEqual(enrichment_issues[0].severity, "WARN")
 
+    def test_all_caps_course_name_is_cosmetic_warning(self) -> None:
+        issues = validate_catalog(
+            courses=[
+                CourseRecord(
+                    university_code="IYTE",
+                    course_code="CENG 467",
+                    course_name_en="NATURAL LANGUAGE UNDERSTANDING AND GENERATION",
+                    credits="3",
+                    ects="6",
+                    source_url="https://example.test/curriculum",
+                )
+            ],
+            curriculum_items=[],
+        )
+
+        self.assertTrue(any(issue.code == "COURSE_NAME_ALL_CAPS" for issue in issues))
+
 
 if __name__ == "__main__":
     unittest.main()

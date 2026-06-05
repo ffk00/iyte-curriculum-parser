@@ -1,3 +1,8 @@
 university_code,department_code,source_type,url,parser,priority,enabled,cache_path,notes
 IYTE,CENG,curriculum,https://ceng.iyte.edu.tr/education/undergraduate-program/undergraduate-curriculum/,linked_curriculum_table,2,true,.cache\sources\b7eb5415e156f544.html,
 IYTE,CENG,course_list,https://ceng.iyte.edu.tr/education/undergraduate-program/courses/,linked_curriculum_table,3,false,,"Course descriptions are useful later, but the page has long merged description cells."
+IYTE,CENG,course_detail,https://ceng.iyte.edu.tr/courses/ceng-323/,ceng_course_detail,4,true,.cache\sources\91577b4f0d2a31ad.html,Sample detail-page enrichment probe.
+IYTE,CENG,course_detail,https://ceng.iyte.edu.tr/courses/ceng-418/,ceng_course_detail,4,true,.cache\sources\c598354136855cc2.html,Sample detail-page enrichment probe.
+IYTE,CENG,course_detail,https://ceng.iyte.edu.tr/courses/ceng-463/,ceng_course_detail,4,true,.cache\sources\50db63bd25dab524.html,Sample detail-page enrichment probe.
+IYTE,CENG,course_detail,https://ceng.iyte.edu.tr/courses/ceng-471/,ceng_course_detail,4,true,.cache\sources\e9bfb6c95c21379a.html,Sample detail-page enrichment probe.
+IYTE,CENG,course_detail,https://ceng.iyte.edu.tr/courses/ceng-484/,ceng_course_detail,4,true,.cache\sources\2a1021f3398a7d48.html,Sample detail-page enrichment probe.

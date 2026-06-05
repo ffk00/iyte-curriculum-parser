@@ -35,6 +35,16 @@ def validate_catalog(
             issues.append(_issue("ERROR", "CONFIDENCE_INVALID", f"Invalid confidence: {course.confidence}", key, course.source_url))
         if detect_slot_type(course.course_name_en or course.course_name_tr):
             issues.append(_issue("ERROR", "SLOT_AS_COURSE", "Elective slot was extracted as a real course.", key, course.source_url))
+        if _looks_all_caps_name(course.course_name_en):
+            issues.append(
+                _issue(
+                    "WARN",
+                    "COURSE_NAME_ALL_CAPS",
+                    f"Course name appears to be all uppercase: {course.course_name_en}",
+                    key,
+                    course.source_url,
+                )
+            )
 
     for item in curriculum_items:
         key = f"{item.department_code}:{item.semester}:{item.course_code or item.slot_name_en}"
@@ -152,3 +162,10 @@ def _detect_elective_enrichment_gaps(courses: list[CourseRecord]) -> list[Valida
 
 def _issue(severity: str, code: str, message: str, row_key: str = "", source_url: str = "") -> ValidationIssue:
     return ValidationIssue(severity=severity, code=code, message=message, row_key=row_key, source_url=source_url)
+
+
+def _looks_all_caps_name(value: str) -> bool:
+    letters = [character for character in value if character.isalpha()]
+    if len(letters) < 8:
+        return False
+    return all(not character.islower() for character in letters)

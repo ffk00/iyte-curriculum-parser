@@ -16,6 +16,36 @@ departments:
         priority: 3
         enabled: false
         notes: "Course descriptions are useful later, but the page has long merged description cells."
+      - type: course_detail
+        url: "https://ceng.iyte.edu.tr/courses/ceng-323/"
+        parser: ceng_course_detail
+        priority: 4
+        enabled: true
+        notes: "Sample detail-page enrichment probe."
+      - type: course_detail
+        url: "https://ceng.iyte.edu.tr/courses/ceng-418/"
+        parser: ceng_course_detail
+        priority: 4
+        enabled: true
+        notes: "Sample detail-page enrichment probe."
+      - type: course_detail
+        url: "https://ceng.iyte.edu.tr/courses/ceng-463/"
+        parser: ceng_course_detail
+        priority: 4
+        enabled: true
+        notes: "Sample detail-page enrichment probe."
+      - type: course_detail
+        url: "https://ceng.iyte.edu.tr/courses/ceng-471/"
+        parser: ceng_course_detail
+        priority: 4
+        enabled: true
+        notes: "Sample detail-page enrichment probe."
+      - type: course_detail
+        url: "https://ceng.iyte.edu.tr/courses/ceng-484/"
+        parser: ceng_course_detail
+        priority: 4
+        enabled: true
+        notes: "Sample detail-page enrichment probe."
 
   - code: EE
     name: Electrical and Electronics Engineering
@@ -54,4 +84,3 @@ departments:
         priority: 2
         enabled: false
         notes: "Useful service-course source; mostly plain text rather than normalized HTML tables."
-

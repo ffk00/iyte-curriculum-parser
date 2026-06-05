@@ -151,6 +151,8 @@ class CatalogReport:
     curriculum_slots_exported: int = 0
     elective_courses_missing_credit_ects: int = 0
     manually_overridden_rows: int = 0
+    detail_pages_processed: int = 0
+    detail_pages_with_credit_metadata: int = 0
     row_source_types: dict[str, int] = field(default_factory=dict)
     processed_source_urls: list[str] = field(default_factory=list)
     issues: list[ValidationIssue] = field(default_factory=list)

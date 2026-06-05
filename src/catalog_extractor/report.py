@@ -29,6 +29,8 @@ def write_catalog_report(output_dir: Path, report: CatalogReport) -> None:
             f"- {report.elective_courses_missing_credit_ects} elective courses missing credits/ECTS; "
             "enrichment required from course detail, UBYS, or manual overrides."
         ),
+        f"- Course detail pages checked: {report.detail_pages_processed}",
+        f"- Course detail pages with credit/ECTS/hour metadata: {report.detail_pages_with_credit_metadata}",
         f"- Manually overridden rows: {report.manually_overridden_rows}",
         "",
         "## Consistency",
@@ -40,7 +42,7 @@ def write_catalog_report(output_dir: Path, report: CatalogReport) -> None:
         "",
         "- Source URL remains the page where the row was extracted.",
         "- Detail URL is populated only when a course detail link is discovered; it does not imply the detail page was parsed.",
-        "- Rows extracted by source type:",
+        "- Output rows by source type:",
         *_source_type_lines(report.row_source_types),
         "",
         "Processed source URLs:",
