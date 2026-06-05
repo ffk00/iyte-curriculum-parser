@@ -94,6 +94,28 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(len(enrichment_issues), 1)
         self.assertEqual(enrichment_issues[0].severity, "WARN")
 
+    def test_slot_inferred_credit_is_reported(self) -> None:
+        issues = validate_catalog(
+            courses=[
+                CourseRecord(
+                    university_code="IYTE",
+                    course_code="CENG 323",
+                    course_name_en="Project Management",
+                    credits="3",
+                    ects="6",
+                    credit_source_type="CURRICULUM_SLOT_INFERRED",
+                    credit_source_url="https://example.test/curriculum",
+                    owning_department_code="CENG",
+                    course_type="ELECTIVE",
+                    source_url="https://example.test/curriculum",
+                    confidence="MEDIUM",
+                )
+            ],
+            curriculum_items=[],
+        )
+
+        self.assertTrue(any(issue.code == "ELECTIVE_CREDIT_SLOT_INFERRED" for issue in issues))
+
     def test_all_caps_course_name_is_cosmetic_warning(self) -> None:
         issues = validate_catalog(
             courses=[

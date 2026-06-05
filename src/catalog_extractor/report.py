@@ -25,9 +25,11 @@ def write_catalog_report(output_dir: Path, report: CatalogReport) -> None:
         "",
         "## Enrichment",
         "",
+        f"- Elective courses missing credits/ECTS after inference: {report.elective_courses_missing_credit_ects}",
+        f"- Elective courses with curriculum-slot inferred credits/ECTS: {report.elective_courses_with_slot_inferred_credit}",
         (
-            f"- {report.elective_courses_missing_credit_ects} elective courses missing credits/ECTS; "
-            "enrichment required from course detail, UBYS, or manual overrides."
+            f"- {report.elective_courses_with_slot_inferred_credit} elective courses still lack direct course-level "
+            "credit metadata/hours; enrichment requires UBYS, a richer course detail source, or manual overrides."
         ),
         f"- Course detail pages checked: {report.detail_pages_processed}",
         f"- Course detail pages with credit/ECTS/hour metadata: {report.detail_pages_with_credit_metadata}",

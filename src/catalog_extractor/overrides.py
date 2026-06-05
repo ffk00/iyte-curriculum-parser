@@ -39,6 +39,10 @@ def _apply_course_overrides(path: Path, courses: list[CourseRecord]) -> int:
         if not course_code or course_code not in by_code:
             continue
         _apply_row(by_code[course_code], row, field_names)
+        if _row_changes_credit_metadata(row):
+            by_code[course_code].credit_source_type = row.get("credit_source_type") or "MANUAL_OVERRIDE"
+            by_code[course_code].credit_source_url = row.get("credit_source_url") or str(path)
+            by_code[course_code].credit_source_note = row.get("credit_source_note") or "Credit metadata supplied by manual override."
         count += 1
     return count
 
@@ -73,6 +77,10 @@ def _apply_row(target: object, row: dict[str, str], field_names: set[str]) -> No
     for key, value in row.items():
         if key in field_names and value != "":
             setattr(target, key, value)
+
+
+def _row_changes_credit_metadata(row: dict[str, str]) -> bool:
+    return any(row.get(field, "").strip() for field in ("credits", "ects", "hours"))
 
 
 def _curriculum_key(item: CurriculumItemRecord) -> tuple[str, str, str, str, str, str]:

@@ -11,6 +11,9 @@ COURSE_FIELDS = [
     "credits",
     "ects",
     "hours",
+    "credit_source_type",
+    "credit_source_url",
+    "credit_source_note",
     "owning_department_code",
     "is_service_course",
     "course_type",
@@ -87,6 +90,9 @@ class CourseRecord:
     credits: str = ""
     ects: str = ""
     hours: str = ""
+    credit_source_type: str = "UNKNOWN"
+    credit_source_url: str = ""
+    credit_source_note: str = ""
     owning_department_code: str = ""
     is_service_course: str = "false"
     course_type: str = "CORE"
@@ -150,6 +156,7 @@ class CatalogReport:
     elective_pool_courses_exported: int = 0
     curriculum_slots_exported: int = 0
     elective_courses_missing_credit_ects: int = 0
+    elective_courses_with_slot_inferred_credit: int = 0
     manually_overridden_rows: int = 0
     detail_pages_processed: int = 0
     detail_pages_with_credit_metadata: int = 0

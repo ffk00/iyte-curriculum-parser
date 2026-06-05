@@ -79,6 +79,9 @@ class CengCourseDetailExtractor:
                     credits=credits,
                     ects=ects,
                     hours=hours,
+                    credit_source_type="DIRECT_COURSE_DETAIL" if credits or ects or hours else "UNKNOWN",
+                    credit_source_url=context.source.url if credits or ects or hours else "",
+                    credit_source_note="Parsed from course detail page." if credits or ects or hours else "",
                     owning_department_code=owning_department,
                     is_service_course=str(owning_department != context.department.code).lower(),
                     course_type="ELECTIVE" if owning_department == context.department.code else "SERVICE",
@@ -114,4 +117,3 @@ def _extract_labeled_number(text: str, label_pattern: str) -> str:
 
 def _clean_text(value: str) -> str:
     return re.sub(r"\s+", " ", value.replace("\xa0", " ")).strip()
-

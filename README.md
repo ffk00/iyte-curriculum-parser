@@ -66,6 +66,19 @@ example:
 
 `detail_url` is optional in v1. `source_url` is required for every extracted row.
 
+Credit metadata has its own provenance:
+
+- `DIRECT_COURSE_ROW`: parsed from a row for that real course.
+- `DIRECT_COURSE_DETAIL`: parsed from that course's detail page.
+- `CURRICULUM_SLOT_INFERRED`: inferred from matching curriculum elective slot metadata.
+- `MANUAL_OVERRIDE`: supplied by a manual override file.
+- `UNKNOWN`: no reliable credit source is known.
+
+For example, CENG elective-pool courses may receive `3` credits and `6` ECTS
+from CENG restricted/technical elective slot metadata. These values are useful
+candidate data, but they are not direct course-detail metadata and should remain
+reviewable in downstream import workflows.
+
 ## Source priority
 
 The IYTE source hierarchy is:

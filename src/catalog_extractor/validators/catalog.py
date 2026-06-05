@@ -10,6 +10,13 @@ from catalog_extractor.normalizers.course import detect_slot_type
 COURSE_CODE_RE = re.compile(r"^[A-Z]{2,6} \d{3,4}[A-Z]?$")
 NUMERIC_OR_NC_RE = re.compile(r"^(\d+(?:\.\d+)?|NC)$")
 CONFIDENCE_VALUES = {"HIGH", "MEDIUM", "LOW"}
+CREDIT_SOURCE_TYPES = {
+    "DIRECT_COURSE_ROW",
+    "DIRECT_COURSE_DETAIL",
+    "CURRICULUM_SLOT_INFERRED",
+    "MANUAL_OVERRIDE",
+    "UNKNOWN",
+}
 
 
 def validate_catalog(
@@ -33,6 +40,12 @@ def validate_catalog(
         _validate_numeric(course.ects, "ects", key, course.source_url, issues)
         if course.confidence not in CONFIDENCE_VALUES:
             issues.append(_issue("ERROR", "CONFIDENCE_INVALID", f"Invalid confidence: {course.confidence}", key, course.source_url))
+        if course.credit_source_type not in CREDIT_SOURCE_TYPES:
+            issues.append(
+                _issue("ERROR", "CREDIT_SOURCE_TYPE_INVALID", f"Invalid credit_source_type: {course.credit_source_type}", key, course.source_url)
+            )
+        if course.credit_source_type not in {"UNKNOWN", ""} and not course.credit_source_url:
+            issues.append(_issue("ERROR", "CREDIT_SOURCE_URL_REQUIRED", "Credit source URL is required for sourced credit metadata.", key, course.source_url))
         if detect_slot_type(course.course_name_en or course.course_name_tr):
             issues.append(_issue("ERROR", "SLOT_AS_COURSE", "Elective slot was extracted as a real course.", key, course.source_url))
         if _looks_all_caps_name(course.course_name_en):
@@ -74,6 +87,7 @@ def validate_catalog(
 
     issues.extend(_detect_course_conflicts(conflict_courses or courses))
     issues.extend(_detect_elective_enrichment_gaps(courses))
+    issues.extend(_detect_slot_inferred_credit(courses))
     return issues
 
 
@@ -155,6 +169,25 @@ def _detect_elective_enrichment_gaps(courses: list[CourseRecord]) -> list[Valida
             (
                 f"{len(missing)} elective courses missing credits/ECTS; enrichment required "
                 f"from course detail, UBYS, or manual overrides. Examples: {sample}"
+            ),
+        )
+    ]
+
+
+def _detect_slot_inferred_credit(courses: list[CourseRecord]) -> list[ValidationIssue]:
+    inferred = [course.course_code for course in courses if course.credit_source_type == "CURRICULUM_SLOT_INFERRED"]
+    if not inferred:
+        return []
+    sample = ", ".join(inferred[:10])
+    if len(inferred) > 10:
+        sample += f", and {len(inferred) - 10} more"
+    return [
+        _issue(
+            "WARN",
+            "ELECTIVE_CREDIT_SLOT_INFERRED",
+            (
+                f"{len(inferred)} elective courses use curriculum-slot inferred credits/ECTS. "
+                f"Do not treat these as direct course metadata. Examples: {sample}"
             ),
         )
     ]

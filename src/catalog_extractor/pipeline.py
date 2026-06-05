@@ -75,6 +75,7 @@ def run_pipeline(
 
     override_stats = apply_manual_overrides(override_dir, courses, curriculum_items)
     merged_courses = merge_courses(courses)
+    apply_curriculum_slot_credit_inference(merged_courses, curriculum_items)
     export_csv_files(output_dir, merged_courses, curriculum_items, source_records)
     if emit_sql:
         export_seed_sql(output_dir, merged_courses, curriculum_items)
@@ -92,6 +93,9 @@ def run_pipeline(
         curriculum_slots_exported=sum(1 for item in curriculum_items if item.item_type != "COURSE"),
         elective_courses_missing_credit_ects=sum(
             1 for course in merged_courses if course.course_type == "ELECTIVE" and (not course.credits or not course.ects)
+        ),
+        elective_courses_with_slot_inferred_credit=sum(
+            1 for course in merged_courses if course.credit_source_type == "CURRICULUM_SLOT_INFERRED"
         ),
         manually_overridden_rows=override_stats.total_rows,
         row_source_types=_row_source_types(merged_courses, curriculum_items),
@@ -136,6 +140,52 @@ def _fill_blanks(existing: CourseRecord, candidate: CourseRecord) -> None:
 
 def _confidence_rank(value: str) -> int:
     return {"LOW": 1, "MEDIUM": 2, "HIGH": 3}.get(value, 0)
+
+
+def apply_curriculum_slot_credit_inference(
+    courses: list[CourseRecord],
+    curriculum_items: list[CurriculumItemRecord],
+) -> None:
+    inference_by_department = _slot_credit_inference_by_department(curriculum_items)
+    for course in courses:
+        if course.course_type != "ELECTIVE":
+            continue
+        if course.credits or course.ects:
+            continue
+        inferred = inference_by_department.get(course.owning_department_code)
+        if inferred is None:
+            continue
+        credits, ects, source_url, slot_types = inferred
+        course.credits = credits
+        course.ects = ects
+        course.credit_source_type = "CURRICULUM_SLOT_INFERRED"
+        course.credit_source_url = source_url
+        course.credit_source_note = (
+            "Inferred from curriculum elective slot metadata "
+            f"({', '.join(slot_types)}: {credits} credits / {ects} ECTS); "
+            "not parsed from the individual course detail page."
+        )
+        course.confidence = "MEDIUM"
+
+
+def _slot_credit_inference_by_department(
+    curriculum_items: list[CurriculumItemRecord],
+) -> dict[str, tuple[str, str, str, list[str]]]:
+    eligible_types = {"LIMITED_ELECTIVE_SLOT", "TECHNICAL_ELECTIVE_SLOT"}
+    by_department: dict[str, list[CurriculumItemRecord]] = {}
+    for item in curriculum_items:
+        if item.item_type in eligible_types and item.credits and item.ects:
+            by_department.setdefault(item.department_code, []).append(item)
+
+    result: dict[str, tuple[str, str, str, list[str]]] = {}
+    for department_code, items in by_department.items():
+        credit_pairs = {(item.credits, item.ects) for item in items}
+        if len(credit_pairs) != 1:
+            continue
+        credits, ects = next(iter(credit_pairs))
+        slot_types = sorted({item.item_type for item in items})
+        result[department_code] = (credits, ects, items[0].source_url, slot_types)
+    return result
 
 
 def _row_source_types(

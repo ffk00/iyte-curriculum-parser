@@ -25,6 +25,7 @@ class CengDetailExtractorTests(unittest.TestCase):
         self.assertEqual(course.credits, "")
         self.assertEqual(course.ects, "")
         self.assertEqual(course.hours, "")
+        self.assertEqual(course.credit_source_type, "UNKNOWN")
         self.assertEqual(course.confidence, "LOW")
         self.assertIn("not exposed", course.notes)
 
@@ -44,6 +45,7 @@ class CengDetailExtractorTests(unittest.TestCase):
         self.assertEqual(course.hours, "(3+0)")
         self.assertEqual(course.credits, "3")
         self.assertEqual(course.ects, "6")
+        self.assertEqual(course.credit_source_type, "DIRECT_COURSE_DETAIL")
 
     def _context(self, url: str) -> ExtractContext:
         return ExtractContext(

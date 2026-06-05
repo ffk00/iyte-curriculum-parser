@@ -14,7 +14,9 @@
 
 ## Enrichment
 
-- 48 elective courses missing credits/ECTS; enrichment required from course detail, UBYS, or manual overrides.
+- Elective courses missing credits/ECTS after inference: 0
+- Elective courses with curriculum-slot inferred credits/ECTS: 48
+- 48 elective courses still lack direct course-level credit metadata/hours; enrichment requires UBYS, a richer course detail source, or manual overrides.
 - Course detail pages checked: 5
 - Course detail pages with credit/ECTS/hour metadata: 0
 - Manually overridden rows: 0
@@ -48,4 +50,4 @@ Processed source URLs:
 ## Issues
 
 - **WARN COURSE_NAME_ALL_CAPS** (CENG 467): Course name appears to be all uppercase: NATURAL LANGUAGE UNDERSTANDING AND GENERATION Source: https://ceng.iyte.edu.tr/education/undergraduate-program/undergraduate-curriculum/
-- **WARN ELECTIVE_COURSE_ENRICHMENT_REQUIRED**: 48 elective courses missing credits/ECTS; enrichment required from course detail, UBYS, or manual overrides. Examples: CENG 323, CENG 370, CENG 381, CENG 382, CENG 383, CENG 384, CENG 385, CENG 386, CENG 388, CENG 389, and 38 more
+- **WARN ELECTIVE_CREDIT_SLOT_INFERRED**: 48 elective courses use curriculum-slot inferred credits/ECTS. Do not treat these as direct course metadata. Examples: CENG 323, CENG 370, CENG 381, CENG 382, CENG 383, CENG 384, CENG 385, CENG 386, CENG 388, CENG 389, and 38 more
