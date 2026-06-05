@@ -4,6 +4,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from catalog_extractor.config import load_source_registry
+from catalog_extractor.enrichers import apply_ceng_slot_credit_inference
 from catalog_extractor.exporters import export_csv_files, export_seed_sql
 from catalog_extractor.extractors import CengCourseDetailExtractor, IYTEHtmlTableExtractor
 from catalog_extractor.extractors.base import ExtractContext
@@ -23,6 +24,10 @@ PARSER_REGISTRY = {
     "ceng_course_detail": CengCourseDetailExtractor(),
     "linked_curriculum_table": IYTEHtmlTableExtractor(),
     "generic_html_table": IYTEHtmlTableExtractor(),
+}
+
+ENRICHER_REGISTRY = {
+    "ceng_slot_credit_inference": apply_ceng_slot_credit_inference,
 }
 
 
@@ -75,7 +80,7 @@ def run_pipeline(
 
     override_stats = apply_manual_overrides(override_dir, courses, curriculum_items)
     merged_courses = merge_courses(courses)
-    apply_curriculum_slot_credit_inference(merged_courses, curriculum_items)
+    apply_configured_enrichers(registry, department_filter, merged_courses, curriculum_items)
     export_csv_files(output_dir, merged_courses, curriculum_items, source_records)
     if emit_sql:
         export_seed_sql(output_dir, merged_courses, curriculum_items)
@@ -99,6 +104,7 @@ def run_pipeline(
         ),
         manually_overridden_rows=override_stats.total_rows,
         row_source_types=_row_source_types(merged_courses, curriculum_items),
+        elective_group_counts=_elective_group_counts(merged_courses),
         processed_source_urls=[source.url for source in source_records if source.enabled == "true" and source.cache_path],
         detail_pages_processed=sum(
             1 for source in source_records if source.enabled == "true" and source.source_type == "course_detail" and source.cache_path
@@ -142,50 +148,19 @@ def _confidence_rank(value: str) -> int:
     return {"LOW": 1, "MEDIUM": 2, "HIGH": 3}.get(value, 0)
 
 
-def apply_curriculum_slot_credit_inference(
+def apply_configured_enrichers(
+    registry,
+    department_filter: str,
     courses: list[CourseRecord],
     curriculum_items: list[CurriculumItemRecord],
 ) -> None:
-    inference_by_department = _slot_credit_inference_by_department(curriculum_items)
-    for course in courses:
-        if course.course_type != "ELECTIVE":
+    for department in registry.departments:
+        if department_filter and department.code != department_filter.upper():
             continue
-        if course.credits or course.ects:
-            continue
-        inferred = inference_by_department.get(course.owning_department_code)
-        if inferred is None:
-            continue
-        credits, ects, source_url, slot_types = inferred
-        course.credits = credits
-        course.ects = ects
-        course.credit_source_type = "CURRICULUM_SLOT_INFERRED"
-        course.credit_source_url = source_url
-        course.credit_source_note = (
-            "Inferred from curriculum elective slot metadata "
-            f"({', '.join(slot_types)}: {credits} credits / {ects} ECTS); "
-            "not parsed from the individual course detail page."
-        )
-        course.confidence = "MEDIUM"
-
-
-def _slot_credit_inference_by_department(
-    curriculum_items: list[CurriculumItemRecord],
-) -> dict[str, tuple[str, str, str, list[str]]]:
-    eligible_types = {"LIMITED_ELECTIVE_SLOT", "TECHNICAL_ELECTIVE_SLOT"}
-    by_department: dict[str, list[CurriculumItemRecord]] = {}
-    for item in curriculum_items:
-        if item.item_type in eligible_types and item.credits and item.ects:
-            by_department.setdefault(item.department_code, []).append(item)
-
-    result: dict[str, tuple[str, str, str, list[str]]] = {}
-    for department_code, items in by_department.items():
-        credit_pairs = {(item.credits, item.ects) for item in items}
-        if len(credit_pairs) != 1:
-            continue
-        credits, ects = next(iter(credit_pairs))
-        slot_types = sorted({item.item_type for item in items})
-        result[department_code] = (credits, ects, items[0].source_url, slot_types)
-    return result
+        for enricher_name in department.enrichers:
+            enricher = ENRICHER_REGISTRY.get(enricher_name)
+            if enricher is not None:
+                enricher(courses, curriculum_items)
 
 
 def _row_source_types(
@@ -196,4 +171,14 @@ def _row_source_types(
     for row in [*courses, *curriculum_items]:
         source_type = row.extracted_from_source_type or "unknown"
         counts[source_type] = counts.get(source_type, 0) + 1
+    return dict(sorted(counts.items()))
+
+
+def _elective_group_counts(courses: list[CourseRecord]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for course in courses:
+        if course.course_type != "ELECTIVE":
+            continue
+        group = course.elective_group or "UNKNOWN"
+        counts[group] = counts.get(group, 0) + 1
     return dict(sorted(counts.items()))

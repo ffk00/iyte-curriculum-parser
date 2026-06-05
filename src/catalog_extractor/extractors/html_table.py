@@ -24,6 +24,7 @@ class Cell:
 @dataclass
 class Table:
     heading: str
+    elective_group: str
     rows: list[list[Cell]]
 
 
@@ -32,6 +33,7 @@ class _TableParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.tables: list[Table] = []
         self._heading = ""
+        self._elective_group = ""
         self._capturing_heading = False
         self._heading_parts: list[str] = []
         self._in_table = False
@@ -68,6 +70,9 @@ class _TableParser(HTMLParser):
             heading = _clean_text(" ".join(self._heading_parts))
             if heading:
                 self._heading = heading
+                group = _elective_group_from_heading(heading)
+                if group:
+                    self._elective_group = group
             self._capturing_heading = False
         elif self._in_table and tag in {"td", "th"} and self._current_cell is not None:
             self._current_cell.text = _clean_text(" ".join(self._cell_parts))
@@ -79,7 +84,7 @@ class _TableParser(HTMLParser):
                 self._current_rows.append(self._current_row)
             self._current_row = None
         elif tag == "table" and self._in_table:
-            self.tables.append(Table(heading=self._heading, rows=self._current_rows))
+            self.tables.append(Table(heading=self._heading, elective_group=self._elective_group, rows=self._current_rows))
             self._in_table = False
 
 
@@ -216,6 +221,7 @@ class IYTEHtmlTableExtractor:
                     owning_department_code=owning_department,
                     is_service_course=str(owning_department != context.department.code).lower(),
                     course_type="ELECTIVE" if owning_department == context.department.code else "SERVICE",
+                    elective_group=table.elective_group if owning_department == context.department.code else "",
                     extracted_from_source_type=context.source.type,
                     detail_url=_first_absolute_link(code_cell, context.source.url),
                     source_url=context.source.url,
@@ -234,6 +240,15 @@ def _header_key(value: str) -> str:
     value = value.replace("/", " ")
     value = value.replace("-", " ")
     return re.sub(r"[^a-z0-9]+", "_", value).strip("_")
+
+
+def _elective_group_from_heading(heading: str) -> str:
+    lowered = heading.lower()
+    if "restricted elective" in lowered or "restrictive elective" in lowered:
+        return "RESTRICTED_ELECTIVE"
+    if "technical elective" in lowered:
+        return "TECHNICAL_ELECTIVE"
+    return ""
 
 
 def _looks_like_course_table(headers: list[str]) -> bool:

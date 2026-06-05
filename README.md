@@ -79,6 +79,14 @@ from CENG restricted/technical elective slot metadata. These values are useful
 candidate data, but they are not direct course-detail metadata and should remain
 reviewable in downstream import workflows.
 
+Department-specific enrichment is opt-in through the department `enrichers`
+config field. The CENG slot inference lives in a CENG-specific enricher, not in
+the common normalizer, so future EEE/ME sources do not inherit it unless
+explicitly configured.
+
+When source structure supports it, elective-pool rows also include
+`elective_group`, for example `RESTRICTED_ELECTIVE` or `TECHNICAL_ELECTIVE`.
+
 ## Source priority
 
 The IYTE source hierarchy is:

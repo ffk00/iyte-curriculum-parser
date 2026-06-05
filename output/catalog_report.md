@@ -17,6 +17,9 @@
 - Elective courses missing credits/ECTS after inference: 0
 - Elective courses with curriculum-slot inferred credits/ECTS: 48
 - 48 elective courses still lack direct course-level credit metadata/hours; enrichment requires UBYS, a richer course detail source, or manual overrides.
+- Elective groups:
+  - RESTRICTED_ELECTIVE: 3
+  - TECHNICAL_ELECTIVE: 45
 - Course detail pages checked: 5
 - Course detail pages with credit/ECTS/hour metadata: 0
 - Manually overridden rows: 0

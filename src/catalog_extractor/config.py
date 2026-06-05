@@ -28,6 +28,7 @@ def load_source_registry(path: Path) -> SourceRegistry:
                 code=str(department_data.get("code", "")).strip().upper(),
                 name=str(department_data.get("name", "")).strip(),
                 faculty=str(department_data.get("faculty", "")).strip(),
+                enrichers=_parse_list(department_data.get("enrichers", [])),
                 sources=sources,
             )
         )
@@ -122,3 +123,10 @@ def _parse_scalar(value: str) -> Any:
     except ValueError:
         return value
 
+
+def _parse_list(value: Any) -> list[str]:
+    if isinstance(value, list):
+        return [str(item).strip() for item in value if str(item).strip()]
+    if isinstance(value, str):
+        return [item.strip() for item in value.split(",") if item.strip()]
+    return []

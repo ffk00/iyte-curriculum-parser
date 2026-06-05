@@ -33,6 +33,17 @@ HTML = """
       <tr><th>Course Code</th><th>Course Name</th><th>Prerequisite(s)</th></tr>
       <tr><td>CENG 421</td><td>Network Programming</td><td></td></tr>
     </table>
+    <h3>Restricted Elective Courses</h3>
+    <table>
+      <tr><th>Course Code</th><th>Course Name</th><th>Prerequisite(s)</th></tr>
+      <tr><td>CENG 323</td><td>Project Management</td><td></td></tr>
+    </table>
+    <h3>Technical Elective Courses</h3>
+    <h4>Third Year</h4>
+    <table>
+      <tr><th>Course Code</th><th>Course Name</th><th>Prerequisite(s)</th></tr>
+      <tr><td>CENG 370</td><td>Mainframe Computing</td><td></td></tr>
+    </table>
   </body>
 </html>
 """
@@ -58,14 +69,19 @@ class HtmlTableExtractorTests(unittest.TestCase):
         self.assertIn("CENG 311", codes)
         self.assertIn("MATH 255", codes)
         self.assertIn("CENG 421", codes)
+        self.assertIn("CENG 323", codes)
+        self.assertIn("CENG 370", codes)
         self.assertEqual(
             [item.item_type for item in result.curriculum_items],
             ["COURSE", "TECHNICAL_ELECTIVE_SLOT", "COURSE"],
         )
         service = next(course for course in result.courses if course.course_code == "MATH 255")
         self.assertEqual(service.is_service_course, "true")
+        restricted = next(course for course in result.courses if course.course_code == "CENG 323")
+        technical = next(course for course in result.courses if course.course_code == "CENG 370")
+        self.assertEqual(restricted.elective_group, "RESTRICTED_ELECTIVE")
+        self.assertEqual(technical.elective_group, "TECHNICAL_ELECTIVE")
 
 
 if __name__ == "__main__":
     unittest.main()
-

@@ -17,6 +17,7 @@ COURSE_FIELDS = [
     "owning_department_code",
     "is_service_course",
     "course_type",
+    "elective_group",
     "extracted_from_source_type",
     "detail_url",
     "source_url",
@@ -71,6 +72,7 @@ class Department:
     code: str
     name: str
     faculty: str
+    enrichers: list[str] = field(default_factory=list)
     sources: list[DepartmentSource] = field(default_factory=list)
 
 
@@ -96,6 +98,7 @@ class CourseRecord:
     owning_department_code: str = ""
     is_service_course: str = "false"
     course_type: str = "CORE"
+    elective_group: str = ""
     extracted_from_source_type: str = ""
     detail_url: str = ""
     source_url: str = ""
@@ -161,5 +164,6 @@ class CatalogReport:
     detail_pages_processed: int = 0
     detail_pages_with_credit_metadata: int = 0
     row_source_types: dict[str, int] = field(default_factory=dict)
+    elective_group_counts: dict[str, int] = field(default_factory=dict)
     processed_source_urls: list[str] = field(default_factory=list)
     issues: list[ValidationIssue] = field(default_factory=list)

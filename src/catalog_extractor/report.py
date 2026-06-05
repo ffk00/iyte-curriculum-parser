@@ -31,6 +31,8 @@ def write_catalog_report(output_dir: Path, report: CatalogReport) -> None:
             f"- {report.elective_courses_with_slot_inferred_credit} elective courses still lack direct course-level "
             "credit metadata/hours; enrichment requires UBYS, a richer course detail source, or manual overrides."
         ),
+        "- Elective groups:",
+        *_dict_lines(report.elective_group_counts),
         f"- Course detail pages checked: {report.detail_pages_processed}",
         f"- Course detail pages with credit/ECTS/hour metadata: {report.detail_pages_with_credit_metadata}",
         f"- Manually overridden rows: {report.manually_overridden_rows}",
@@ -81,6 +83,12 @@ def _source_type_lines(row_source_types: dict[str, int]) -> list[str]:
     if not row_source_types:
         return ["  - none: 0"]
     return [f"  - {source_type}: {count}" for source_type, count in row_source_types.items()]
+
+
+def _dict_lines(values: dict[str, int]) -> list[str]:
+    if not values:
+        return ["  - none: 0"]
+    return [f"  - {key}: {value}" for key, value in values.items()]
 
 
 def _processed_source_lines(source_urls: list[str]) -> list[str]:

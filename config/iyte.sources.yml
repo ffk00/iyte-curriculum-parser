@@ -4,6 +4,7 @@ departments:
   - code: CENG
     name: Computer Engineering
     faculty: Engineering
+    enrichers: "ceng_slot_credit_inference"
     sources:
       - type: curriculum
         url: "https://ceng.iyte.edu.tr/education/undergraduate-program/undergraduate-curriculum/"
