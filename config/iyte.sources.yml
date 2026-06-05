@@ -70,10 +70,10 @@ departments:
     sources:
       - type: curriculum
         url: "https://me.iyte.edu.tr/en/current-undergraduate-curriculum_v1/"
-        parser: generic_html_table
+        parser: me_html_curriculum
         priority: 2
-        enabled: false
-        notes: "Different compact course-code format such as ME101; use for the next parser target."
+        enabled: true
+        notes: "2024-2025 HTML curriculum with direct table and heading credit/ECTS metadata."
 
   - code: MATH
     name: Mathematics

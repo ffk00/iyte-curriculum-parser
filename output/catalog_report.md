@@ -2,14 +2,14 @@
 
 ## Summary
 
-- Sources processed: 6
-- Course rows seen before merge: 93
-- Courses exported: 88
-- Core courses exported: 22
-- Service courses exported: 18
-- Elective pool courses exported: 48
-- Curriculum items exported: 52
-- Curriculum slots exported: 12
+- Sources processed: 7
+- Course rows seen before merge: 181
+- Courses exported: 164
+- Core courses exported: 50
+- Service courses exported: 26
+- Elective pool courses exported: 88
+- Curriculum items exported: 105
+- Curriculum slots exported: 19
 - Validation issues: 2
 
 ## Enrichment
@@ -20,6 +20,7 @@
 - Elective groups:
   - RESTRICTED_ELECTIVE: 3
   - TECHNICAL_ELECTIVE: 45
+  - UNKNOWN: 40
 - Course detail pages checked: 5
 - Course detail pages with credit/ECTS/hour metadata: 0
 - Manually overridden rows: 0
@@ -34,7 +35,7 @@
 - Source URL remains the page where the row was extracted.
 - Detail URL is populated only when a course detail link is discovered; it does not imply the detail page was parsed.
 - Output rows by source type:
-  - curriculum: 140
+  - curriculum: 269
 
 Processed source URLs:
 - https://ceng.iyte.edu.tr/education/undergraduate-program/undergraduate-curriculum/
@@ -43,6 +44,7 @@ Processed source URLs:
 - https://ceng.iyte.edu.tr/courses/ceng-463/
 - https://ceng.iyte.edu.tr/courses/ceng-471/
 - https://ceng.iyte.edu.tr/courses/ceng-484/
+- https://me.iyte.edu.tr/en/current-undergraduate-curriculum_v1/
 
 ## Validation
 

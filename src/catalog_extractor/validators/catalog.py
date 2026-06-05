@@ -48,7 +48,7 @@ def validate_catalog(
             issues.append(_issue("ERROR", "CREDIT_SOURCE_URL_REQUIRED", "Credit source URL is required for sourced credit metadata.", key, course.source_url))
         if detect_slot_type(course.course_name_en or course.course_name_tr):
             issues.append(_issue("ERROR", "SLOT_AS_COURSE", "Elective slot was extracted as a real course.", key, course.source_url))
-        if _looks_all_caps_name(course.course_name_en):
+        if course.course_type == "ELECTIVE" and _looks_all_caps_name(course.course_name_en):
             issues.append(
                 _issue(
                     "WARN",
@@ -99,7 +99,7 @@ def _validate_curriculum_course_consistency(
     for field in ("credits", "ects"):
         item_value = getattr(item, field)
         course_value = getattr(course, field)
-        if item_value and course_value and item_value != course_value:
+        if item_value and course_value and not _equivalent_field_value(field, item_value, course_value):
             issues.append(
                 _issue(
                     "HIGH",
@@ -137,13 +137,14 @@ def _detect_course_conflicts(courses: list[CourseRecord]) -> list[ValidationIssu
         if len(rows) < 2:
             continue
         for field in ("credits", "ects", "hours"):
-            values = {getattr(row, field) for row in rows if getattr(row, field)}
+            values_by_key = {_field_compare_key(field, getattr(row, field)): getattr(row, field) for row in rows if getattr(row, field)}
+            values = set(values_by_key)
             if len(values) > 1:
                 issues.append(
                     _issue(
                         "WARN",
                         "COURSE_CONFLICT",
-                        f"{code} has conflicting {field}: {', '.join(sorted(values))}",
+                        f"{code} has conflicting {field}: {', '.join(sorted(values_by_key.values()))}",
                         code,
                         rows[0].source_url,
                     )
@@ -195,6 +196,17 @@ def _detect_slot_inferred_credit(courses: list[CourseRecord]) -> list[Validation
 
 def _issue(severity: str, code: str, message: str, row_key: str = "", source_url: str = "") -> ValidationIssue:
     return ValidationIssue(severity=severity, code=code, message=message, row_key=row_key, source_url=source_url)
+
+
+def _equivalent_field_value(field: str, left: str, right: str) -> bool:
+    return _field_compare_key(field, left) == _field_compare_key(field, right)
+
+
+def _field_compare_key(field: str, value: str) -> str:
+    normalized = value.strip().upper()
+    if field == "credits" and normalized in {"0", "0.0", "NC"}:
+        return "NON_CREDIT"
+    return normalized
 
 
 def _looks_all_caps_name(value: str) -> bool:

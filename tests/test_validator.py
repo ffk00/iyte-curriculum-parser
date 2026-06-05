@@ -45,6 +45,30 @@ class ValidatorTests(unittest.TestCase):
 
         self.assertTrue(any(issue.code == "COURSE_CONFLICT" for issue in issues))
 
+    def test_zero_and_nc_credits_are_equivalent_for_conflicts(self) -> None:
+        courses = [
+            CourseRecord(
+                university_code="IYTE",
+                course_code="HIST 201",
+                course_name_en="Principles of Ataturk I",
+                credits="0",
+                ects="2",
+                source_url="https://example.test/a",
+            ),
+            CourseRecord(
+                university_code="IYTE",
+                course_code="HIST 201",
+                course_name_en="Principles of Ataturk I",
+                credits="NC",
+                ects="2",
+                source_url="https://example.test/b",
+            ),
+        ]
+
+        issues = validate_catalog(courses, [])
+
+        self.assertFalse(any(issue.code == "COURSE_CONFLICT" for issue in issues))
+
     def test_curriculum_course_mismatch_against_exported_master_is_reported(self) -> None:
         courses = [
             CourseRecord(
@@ -125,6 +149,7 @@ class ValidatorTests(unittest.TestCase):
                     course_name_en="NATURAL LANGUAGE UNDERSTANDING AND GENERATION",
                     credits="3",
                     ects="6",
+                    course_type="ELECTIVE",
                     source_url="https://example.test/curriculum",
                 )
             ],

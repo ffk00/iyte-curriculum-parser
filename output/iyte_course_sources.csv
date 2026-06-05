@@ -6,3 +6,7 @@ IYTE,CENG,course_detail,https://ceng.iyte.edu.tr/courses/ceng-418/,ceng_course_d
 IYTE,CENG,course_detail,https://ceng.iyte.edu.tr/courses/ceng-463/,ceng_course_detail,4,true,.cache\sources\50db63bd25dab524.html,Sample detail-page enrichment probe.
 IYTE,CENG,course_detail,https://ceng.iyte.edu.tr/courses/ceng-471/,ceng_course_detail,4,true,.cache\sources\e9bfb6c95c21379a.html,Sample detail-page enrichment probe.
 IYTE,CENG,course_detail,https://ceng.iyte.edu.tr/courses/ceng-484/,ceng_course_detail,4,true,.cache\sources\2a1021f3398a7d48.html,Sample detail-page enrichment probe.
+IYTE,EE,curriculum,https://eee.iyte.edu.tr/undergraduate-curriculum/,generic_html_table,2,false,,Turkish curriculum page; enable after EE-specific table tests are added.
+IYTE,EE,elective_list,https://eee.iyte.edu.tr/en/electrical-and-electronics-engineering-undergraduate-elective-course-list-2/,generic_html_table,3,false,,
+IYTE,ME,curriculum,https://me.iyte.edu.tr/en/current-undergraduate-curriculum_v1/,me_html_curriculum,2,true,.cache\sources\b24366d5194ac1c5.html,2024-2025 HTML curriculum with direct table and heading credit/ECTS metadata.
+IYTE,MATH,curriculum,https://math.iyte.edu.tr/en/courses/ugcourses/,plain_text_curriculum,2,false,,Useful service-course source; mostly plain text rather than normalized HTML tables.

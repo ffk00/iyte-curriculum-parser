@@ -6,7 +6,7 @@ from pathlib import Path
 from catalog_extractor.config import load_source_registry
 from catalog_extractor.enrichers import apply_ceng_slot_credit_inference
 from catalog_extractor.exporters import export_csv_files, export_seed_sql
-from catalog_extractor.extractors import CengCourseDetailExtractor, IYTEHtmlTableExtractor
+from catalog_extractor.extractors import CengCourseDetailExtractor, IYTEHtmlTableExtractor, MEHtmlExtractor
 from catalog_extractor.extractors.base import ExtractContext
 from catalog_extractor.fetch import SourceCache
 from catalog_extractor.models import (
@@ -24,6 +24,7 @@ PARSER_REGISTRY = {
     "ceng_course_detail": CengCourseDetailExtractor(),
     "linked_curriculum_table": IYTEHtmlTableExtractor(),
     "generic_html_table": IYTEHtmlTableExtractor(),
+    "me_html_curriculum": MEHtmlExtractor(),
 }
 
 ENRICHER_REGISTRY = {
